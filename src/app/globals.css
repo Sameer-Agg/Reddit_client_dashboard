@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  /* Brand & surface palette derived from the wolf-in-suit logo */
+  --bg-light: #f8fafc;
+  --bg-dark: #0b0f17;
+  --surface-light: #ffffff;
+  --surface-dark: #131a26;
+  --text-light: #0f172a;
+  --text-dark: #f1f5f9;
+  --muted-light: #475569;
+  --muted-dark: #94a3b8;
+  --border-light: #e2e8f0;
+  --border-dark: #222c3c;
+  --primary-light: #dc2626;
+  --primary-dark: #f97316;
+  --primary-fg-light: #ffffff;
+  --primary-fg-dark: #0b0f17;
+  --success-light: #15803d;
+  --success-dark: #4ade80;
+  --warning-light: #b45309;
+  --warning-dark: #fbbf24;
+  --danger-light: #b91c1c;
+  --danger-dark: #f87171;
+
+  --background: var(--bg-light);
+  --surface: var(--surface-light);
+  --foreground: var(--text-light);
+  --muted: var(--muted-light);
+  --border: var(--border-light);
+  --primary: var(--primary-light);
+  --primary-foreground: var(--primary-fg-light);
+  --success: var(--success-light);
+  --warning: var(--warning-light);
+  --danger: var(--danger-light);
+
+  --radius: 0.5rem;
+}
+
+:root.dark,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: var(--bg-dark);
+  --surface: var(--surface-dark);
+  --foreground: var(--text-dark);
+  --muted: var(--muted-dark);
+  --border: var(--border-dark);
+  --primary: var(--primary-dark);
+  --primary-foreground: var(--primary-fg-dark);
+  --success: var(--success-dark);
+  --warning: var(--warning-dark);
+  --danger: var(--danger-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    color-scheme: dark;
+    --background: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --foreground: var(--text-dark);
+    --muted: var(--muted-dark);
+    --border: var(--border-dark);
+    --primary: var(--primary-dark);
+    --primary-foreground: var(--primary-fg-dark);
+    --success: var(--success-dark);
+    --warning: var(--warning-dark);
+    --danger: var(--danger-dark);
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --radius-md: var(--radius);
+}
+
+html {
+  accent-color: var(--primary);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+table thead tr {
+  background: color-mix(in srgb, var(--background) 72%, var(--surface));
+}
+
+table tbody tr {
+  transition: background-color 140ms ease;
+}
+
+table tbody tr:hover {
+  background: color-mix(in srgb, var(--primary) 5%, var(--surface));
+}
+
+input,
+select,
+textarea {
+  color-scheme: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Mobile navigation drawer (<dialog> top-layer) */
+.nav-drawer {
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.nav-drawer::backdrop {
+  background: rgba(11, 15, 23, 0.65);
+  backdrop-filter: blur(3px);
+}
