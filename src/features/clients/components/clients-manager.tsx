@@ -3,7 +3,12 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  Check,
+  Copy,
+  Eye,
+  EyeOff,
   KeyRound,
+  Link2,
   Plus,
   RefreshCw,
   Search,
@@ -13,10 +18,12 @@ import {
 } from "lucide-react";
 import {
   createClientAction,
+  createClientResetLinkAction,
   resetClientPasswordAction,
   toggleClientActiveAction,
 } from "@/features/clients/actions";
 import type { PaginatedClients } from "@/features/clients/queries";
+import type { ContributorRow, PackageRow } from "@/types/database";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,6 +35,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Modal } from "@/components/ui/modal";
 
 function generateTempPassword(length = 14): string {
   const chars =
@@ -40,16 +48,31 @@ function generateTempPassword(length = 14): string {
 export function ClientsManager({
   initialData,
   initialSearch,
+  packages = [],
+  accounts = [],
 }: {
   initialData: PaginatedClients;
   initialSearch: string;
+  packages?: PackageRow[];
+  accounts?: ContributorRow[];
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const [showCreate, setShowCreate] = React.useState(false);
+  const [selectedPackageId, setSelectedPackageId] = React.useState(
+    packages[0]?.id ?? ""
+  );
   const [tempPassword, setTempPassword] = React.useState("");
   const [searchInput, setSearchInput] = React.useState(initialSearch);
+  const [copiedId, setCopiedId] = React.useState<string | null>(null);
+  const [revealedIds, setRevealedIds] = React.useState<Record<string, boolean>>(
+    {}
+  );
+  const [lastCreatedCreds, setLastCreatedCreds] = React.useState<{
+    email: string;
+    password: string;
+  } | null>(null);
   const [actionMessage, setActionMessage] = React.useState<{
     type: "success" | "error";
     text: string;
@@ -60,6 +83,11 @@ export function ClientsManager({
     name: string;
   } | null>(null);
   const [resetPasswordValue, setResetPasswordValue] = React.useState("");
+  const [resetLinkModal, setResetLinkModal] = React.useState<{
+    name: string;
+    url: string;
+  } | null>(null);
+  const [copiedResetLink, setCopiedResetLink] = React.useState(false);
 
   const [createState, createFormAction, isCreating] = React.useActionState(
     async (
@@ -68,9 +96,13 @@ export function ClientsManager({
     ) => {
       const res = await createClientAction(prev, formData);
       if (res.ok) {
+        setLastCreatedCreds({
+          email: res.data.email,
+          password: res.data.temporaryPassword,
+        });
         setActionMessage({
           type: "success",
-          text: `Client created (${res.data.email}). They will be required to change their password on first login.`,
+          text: `Client created (${res.data.email}). Copy their credentials below.`,
         });
         setShowCreate(false);
         setTempPassword("");
@@ -177,16 +209,57 @@ export function ClientsManager({
         </div>
       ) : null}
 
-      {showCreate ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Create Client Account</CardTitle>
-            <CardDescription>
-              The client will be forced to change this temporary password on
-              their first login.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+      {lastCreatedCreds ? (
+        <Card className="border-success/40 bg-success/5">
+          <CardContent className="flex flex-wrap items-center justify-between gap-4 p-4 text-sm">
+            <div>
+              <p className="font-semibold text-foreground">
+                Client Login Credentials
+              </p>
+              <p className="mt-0.5 text-xs text-muted">
+                Email: <code className="text-foreground">{lastCreatedCreds.email}</code>{" "}
+                · Password:{" "}
+                <code className="text-foreground">{lastCreatedCreds.password}</code>
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  void navigator.clipboard.writeText(
+                    `Email: ${lastCreatedCreds.email}\nPassword: ${lastCreatedCreds.password}`
+                  );
+                  setCopiedId("banner");
+                  setTimeout(() => setCopiedId(null), 2000);
+                }}
+              >
+                {copiedId === "banner" ? (
+                  <Check className="h-3.5 w-3.5 text-success" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+                {copiedId === "banner" ? "Copied" : "Copy login"}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setLastCreatedCreds(null)}
+              >
+                Dismiss
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <Modal
+        open={showCreate}
+        onClose={() => setShowCreate(false)}
+        title="Add Client & Project"
+        description="Create the client login, pick a plan, and assign Reddit accounts in one step."
+        maxWidthClass="max-w-2xl"
+      >
             <form
               action={createFormAction}
               className="grid gap-4 sm:grid-cols-2"
@@ -202,13 +275,20 @@ export function ClientsManager({
               ) : null}
 
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="client-name">Full name *</Label>
+                <Label htmlFor="client-name">Client name *</Label>
                 <Input
                   id="client-name"
                   name="name"
                   required
-                  placeholder="Jane Doe"
+                  placeholder="Acme SaaS"
                 />
+                {createState &&
+                !createState.ok &&
+                createState.error.fieldErrors?.name?.[0] ? (
+                  <p className="text-xs text-danger">
+                    {createState.error.fieldErrors.name[0]}
+                  </p>
+                ) : null}
               </div>
 
               <div className="flex flex-col gap-1.5">
@@ -218,25 +298,71 @@ export function ClientsManager({
                   name="email"
                   type="email"
                   required
-                  placeholder="jane@acme.com"
+                  placeholder="founder@acme.com"
                 />
+                {createState &&
+                !createState.ok &&
+                createState.error.fieldErrors?.email?.[0] ? (
+                  <p className="text-xs text-danger">
+                    {createState.error.fieldErrors.email[0]}
+                  </p>
+                ) : null}
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="client-company">Company / Brand</Label>
-                <Input
-                  id="client-company"
-                  name="company"
-                  placeholder="Acme SaaS"
-                />
+                <Label htmlFor="client-plan">Plan (optional)</Label>
+                <select
+                  id="client-plan"
+                  name="packageId"
+                  value={selectedPackageId}
+                  onChange={(e) => setSelectedPackageId(e.target.value)}
+                  className="h-10 rounded-[var(--radius)] border border-border bg-surface px-3 text-sm text-foreground"
+                >
+                  <option value="">Custom quotas (no plan)</option>
+                  {packages.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} ({p.post_quota} posts · {p.comment_quota}{" "}
+                      comments)
+                    </option>
+                  ))}
+                </select>
               </div>
 
+              {selectedPackageId === "" ? (
+                <>
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="client-custom-posts">Custom posts</Label>
+                    <Input
+                      id="client-custom-posts"
+                      name="customPosts"
+                      type="number"
+                      min={0}
+                      defaultValue={0}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="client-custom-comments">
+                      Custom comments
+                    </Label>
+                    <Input
+                      id="client-custom-comments"
+                      name="customComments"
+                      type="number"
+                      min={0}
+                      defaultValue={0}
+                    />
+                  </div>
+                </>
+              ) : null}
+
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="client-telegram">Telegram handle</Label>
+                <Label htmlFor="client-brand">
+                  Project name (optional, defaults to client name)
+                </Label>
                 <Input
-                  id="client-telegram"
-                  name="telegramHandle"
-                  placeholder="@janedoe"
+                  id="client-brand"
+                  name="brandName"
+                  placeholder="Acme Launch"
                 />
               </div>
 
@@ -265,6 +391,28 @@ export function ClientsManager({
                 </div>
               </div>
 
+              {accounts.length > 0 ? (
+                <div className="flex flex-col gap-2 sm:col-span-2">
+                  <Label>Assign Reddit accounts to project (optional)</Label>
+                  <div className="flex flex-wrap gap-2">
+                    {accounts.map((acc) => (
+                      <label
+                        key={acc.id}
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--radius)] border border-border bg-background px-3 py-1.5 text-xs font-medium hover:border-primary"
+                      >
+                        <input
+                          type="checkbox"
+                          name="contributorIds"
+                          value={acc.id}
+                          className="h-3.5 w-3.5"
+                        />
+                        <span className="font-mono">{acc.reddit_username}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
               <div className="flex justify-end gap-2 sm:col-span-2">
                 <Button
                   type="button"
@@ -274,68 +422,105 @@ export function ClientsManager({
                   Cancel
                 </Button>
                 <Button type="submit" disabled={isCreating}>
-                  {isCreating ? "Creating..." : "Create client"}
+                  {isCreating ? "Creating..." : "Create client & project"}
                 </Button>
               </div>
             </form>
-          </CardContent>
-        </Card>
-      ) : null}
+      </Modal>
 
-      {resetTarget ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Reset Password: {resetTarget.name}</CardTitle>
-            <CardDescription>
-              Set a new temporary password. The client will be prompted to
-              change it on next login.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form
-              onSubmit={handleResetPassword}
-              className="flex flex-col gap-3 sm:flex-row sm:items-end"
-            >
-              <div className="flex flex-1 flex-col gap-1.5">
-                <Label htmlFor="reset-temp-password">
-                  New temporary password
-                </Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="reset-temp-password"
-                    value={resetPasswordValue}
-                    onChange={(e) => setResetPasswordValue(e.target.value)}
-                    required
-                    minLength={8}
-                    placeholder="At least 8 characters"
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() =>
-                      setResetPasswordValue(generateTempPassword())
-                    }
-                  >
-                    Generate
-                  </Button>
-                </div>
-              </div>
+      <Modal
+        open={Boolean(resetLinkModal)}
+        onClose={() => setResetLinkModal(null)}
+        title={`One-Time Reset Link: ${resetLinkModal?.name ?? ""}`}
+        description="Send this link to the user on Telegram. It expires automatically after 24 hours or immediately after they change their password."
+      >
+        {resetLinkModal ? (
+          <div className="flex flex-col gap-4">
+            <div className="rounded-xl border border-border bg-background p-3 font-mono text-xs break-all text-foreground">
+              {resetLinkModal.url}
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setResetLinkModal(null)}
+              >
+                Close
+              </Button>
+              <Button
+                type="button"
+                onClick={() => {
+                  void navigator.clipboard.writeText(resetLinkModal.url);
+                  setCopiedResetLink(true);
+                }}
+              >
+                {copiedResetLink ? (
+                  <>
+                    <Check className="mr-1.5 h-3.5 w-3.5" />
+                    Copied Link
+                  </>
+                ) : (
+                  <>
+                    <Copy className="mr-1.5 h-3.5 w-3.5" />
+                    Copy One-Time Link
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        ) : null}
+      </Modal>
+
+      <Modal
+        open={Boolean(resetTarget)}
+        onClose={() => setResetTarget(null)}
+        title={`Reset Password: ${resetTarget?.name ?? ""}`}
+        description="Set a new temporary password. The client will be prompted to change it on next login."
+      >
+        {resetTarget ? (
+          <form
+            onSubmit={handleResetPassword}
+            className="flex flex-col gap-4"
+          >
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="reset-temp-password">
+                New temporary password
+              </Label>
               <div className="flex gap-2">
+                <Input
+                  id="reset-temp-password"
+                  value={resetPasswordValue}
+                  onChange={(e) => setResetPasswordValue(e.target.value)}
+                  required
+                  minLength={8}
+                  placeholder="At least 8 characters"
+                />
                 <Button
                   type="button"
-                  variant="ghost"
-                  onClick={() => setResetTarget(null)}
+                  variant="outline"
+                  onClick={() =>
+                    setResetPasswordValue(generateTempPassword())
+                  }
                 >
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={busyId === resetTarget.id}>
-                  Save password
+                  Generate
                 </Button>
               </div>
-            </form>
-          </CardContent>
-        </Card>
-      ) : null}
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setResetTarget(null)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={busyId === resetTarget.id}>
+                Save password
+              </Button>
+            </div>
+          </form>
+        ) : null}
+      </Modal>
 
       <Card>
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -383,8 +568,7 @@ export function ClientsManager({
                 <thead>
                   <tr className="border-b border-border text-xs text-muted">
                     <th className="py-3 pr-4 font-medium">Client</th>
-                    <th className="py-3 pr-4 font-medium">Company</th>
-                    <th className="py-3 pr-4 font-medium">Telegram</th>
+                    <th className="py-3 pr-4 font-medium">Password</th>
                     <th className="py-3 pr-4 font-medium">Status</th>
                     <th className="py-3 text-right font-medium">Actions</th>
                   </tr>
@@ -396,11 +580,53 @@ export function ClientsManager({
                         <div className="font-medium">{client.name}</div>
                         <div className="text-xs text-muted">{client.email}</div>
                       </td>
-                      <td className="py-3 pr-4 text-muted">
-                        {client.company || "—"}
-                      </td>
-                      <td className="py-3 pr-4 text-muted">
-                        {client.telegram_handle || "—"}
+                      <td className="py-3 pr-4">
+                        {client.current_password ? (
+                          <div className="inline-flex items-center gap-1.5">
+                            <code className="rounded bg-background px-2 py-0.5 text-xs">
+                              {revealedIds[client.id]
+                                ? client.current_password
+                                : "••••••••••"}
+                            </code>
+                            <button
+                              type="button"
+                              aria-label="Toggle password visibility"
+                              onClick={() =>
+                                setRevealedIds((prev) => ({
+                                  ...prev,
+                                  [client.id]: !prev[client.id],
+                                }))
+                              }
+                              className="cursor-pointer p-1 text-muted hover:text-foreground"
+                            >
+                              {revealedIds[client.id] ? (
+                                <EyeOff className="h-3.5 w-3.5" />
+                              ) : (
+                                <Eye className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              aria-label="Copy password"
+                              onClick={() => {
+                                void navigator.clipboard.writeText(
+                                  client.current_password ?? ""
+                                );
+                                setCopiedId(client.id);
+                                setTimeout(() => setCopiedId(null), 2000);
+                              }}
+                              className="cursor-pointer p-1 text-muted hover:text-foreground"
+                            >
+                              {copiedId === client.id ? (
+                                <Check className="h-3.5 w-3.5 text-success" />
+                              ) : (
+                                <Copy className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-muted">—</span>
+                        )}
                       </td>
                       <td className="py-3 pr-4">
                         <div className="flex flex-wrap gap-1.5">
@@ -416,6 +642,34 @@ export function ClientsManager({
                       </td>
                       <td className="py-3 text-right">
                         <div className="inline-flex flex-wrap justify-end gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={busyId === client.id}
+                            onClick={async () => {
+                              setBusyId(client.id);
+                              setActionMessage(null);
+                              const res = await createClientResetLinkAction(
+                                client.id
+                              );
+                              setBusyId(null);
+                              if (!res.ok) {
+                                setActionMessage({
+                                  type: "error",
+                                  text: res.error.message,
+                                });
+                                return;
+                              }
+                              setCopiedResetLink(false);
+                              setResetLinkModal({
+                                name: client.name,
+                                url: res.data.url,
+                              });
+                            }}
+                          >
+                            <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            Reset link
+                          </Button>
                           <Button
                             size="sm"
                             variant="outline"

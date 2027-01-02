@@ -260,12 +260,31 @@ export function ProjectChat({
   };
 
   return (
-    <div className="flex h-[540px] flex-col rounded-[var(--radius)] border border-border bg-surface">
-      <div className="flex-1 space-y-3 overflow-y-auto p-4">
+    <div className="flex h-[560px] flex-col overflow-hidden rounded-2xl border border-[#27272a] bg-[#141416] shadow-xl shadow-black/40">
+      {/* Chat Header */}
+      <div className="flex items-center justify-between border-b border-[#27272a] bg-[#09090b]/70 px-5 py-3.5">
+        <div className="flex items-center gap-2.5">
+          <span className="h-2 w-2 rounded-full bg-[#10b981]" />
+          <span className="text-sm font-semibold text-[#fafafa]">
+            Campaign Team
+          </span>
+        </div>
+        <span className="font-mono text-[11px] text-[#71717a]">
+          Real-time · Attachments up to 5 MB
+        </span>
+      </div>
+
+      <div className="flex-1 space-y-3 overflow-y-auto p-5">
         {messages.length === 0 ? (
-          <p className="py-12 text-center text-sm text-muted">
-            No messages yet. Start the conversation below.
-          </p>
+          <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
+            <p className="text-sm font-medium text-[#fafafa]">
+              No messages yet
+            </p>
+            <p className="max-w-xs text-xs text-[#71717a]">
+              Send a message or attach a brief/screenshot below to start the
+              conversation.
+            </p>
+          </div>
         ) : (
           messages.map((msg) => {
             const isOwn = msg.sender_id === currentUserId;
@@ -275,10 +294,10 @@ export function ProjectChat({
                 className={`flex flex-col ${isOwn ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`max-w-[80%] rounded-[var(--radius)] px-3.5 py-2.5 text-sm ${
+                  className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${
                     isOwn
-                      ? "bg-primary text-primary-foreground"
-                      : "border border-border bg-background text-foreground"
+                      ? "kl-gradient-bg text-white shadow-sm"
+                      : "border border-[#27272a] bg-[#09090b] text-[#fafafa]"
                   }`}
                 >
                   <div className="mb-1 flex items-center gap-2 text-[11px] opacity-80">

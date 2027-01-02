@@ -19,12 +19,18 @@ export async function createContributorAction(
 ): Promise<ActionResult<{ id: string }>> {
   const { userId: adminId } = await requireRole("admin");
 
+  const rawAge = formData.get("accountAgeYears");
+  const rawKarma = formData.get("karma");
+
   const parsed = createContributorSchema.safeParse({
-    name: formData.get("name"),
-    contact: formData.get("contact"),
-    redditUsername: formData.get("redditUsername"),
+    name: formData.get("name") ?? "",
+    contact: formData.get("contact") ?? "",
+    redditUsername: formData.get("redditUsername") ?? "",
     status: formData.get("status") || "active",
-    notes: formData.get("notes"),
+    accountAgeYears: rawAge && String(rawAge).trim() !== "" ? rawAge : null,
+    karma: rawKarma && String(rawKarma).trim() !== "" ? rawKarma : null,
+    niche: formData.get("niche") ?? "",
+    notes: formData.get("notes") ?? "",
   });
 
   if (!parsed.success) {
@@ -43,6 +49,9 @@ export async function createContributorAction(
       contact: parsed.data.contact || null,
       reddit_username: parsed.data.redditUsername,
       status: parsed.data.status,
+      account_age_years: parsed.data.accountAgeYears ?? null,
+      karma: parsed.data.karma ?? null,
+      niche: parsed.data.niche || null,
       notes: parsed.data.notes || null,
     })
     .select("id")

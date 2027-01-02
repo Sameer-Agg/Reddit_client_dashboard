@@ -19,6 +19,7 @@ export type DeliverableStatus =
 export interface ProfileRow {
   id: string;
   name: string;
+  username?: string | null;
   role: UserRole;
   company: string | null;
   telegram_handle: string | null;
@@ -73,6 +74,38 @@ export interface ContributorRow {
   reddit_username: string;
   status: ContributorStatus;
   notes: string | null;
+  account_age_years?: number | null;
+  karma?: number | null;
+  niche?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PublicOrderRow {
+  id: string;
+  order_code: string;
+  package_id: string | null;
+  plan_name: string;
+  post_count: number;
+  comment_count: number;
+  unit_post_price_cents: number;
+  unit_comment_price_cents: number;
+  total_cents: number;
+  contact_handle: string | null;
+  website: string | null;
+  preferred_subreddits: string | null;
+  notes: string | null;
+  payment_method: "cryptomus" | "telegram";
+  payment_status: "pending" | "paid" | "cancelled";
+  cryptomus_url: string | null;
+  username?: string | null;
+  customer_email?: string | null;
+  telegram_handle?: string | null;
+  paid_via?: "cryptomus" | "telegram" | null;
+  provisioned_client_id?: string | null;
+  provisioned_project_id?: string | null;
+  setup_token?: string | null;
+  expires_at?: string | null;
   created_at: string;
   updated_at: string;
 }

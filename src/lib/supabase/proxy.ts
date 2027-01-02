@@ -2,9 +2,10 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getPublicEnv } from "@/lib/env";
 
-const PUBLIC_PATHS = new Set(["/", "/login"]);
+const PUBLIC_PATHS = new Set(["/", "/login", "/admin/login"]);
 
 function isProtectedPath(pathname: string): boolean {
+  if (pathname === "/admin/login") return false;
   return (
     pathname.startsWith("/admin") ||
     pathname.startsWith("/portal") ||
@@ -56,7 +57,8 @@ export async function updateSessionAndGuard(request: NextRequest) {
 
   if (!user) {
     if (isProtectedPath(pathname)) {
-      const loginUrl = new URL("/login", request.url);
+      const loginPath = pathname.startsWith("/admin") ? "/admin/login" : "/login";
+      const loginUrl = new URL(loginPath, request.url);
       loginUrl.searchParams.set("next", pathname);
       return NextResponse.redirect(loginUrl);
     }
@@ -87,8 +89,8 @@ export async function updateSessionAndGuard(request: NextRequest) {
     return NextResponse.redirect(new URL(home, request.url));
   }
 
-  // Redirect logged-in users away from /login
-  if (PUBLIC_PATHS.has(pathname) && pathname === "/login") {
+  // Redirect logged-in users away from /login or /admin/login
+  if (PUBLIC_PATHS.has(pathname) && (pathname === "/login" || pathname === "/admin/login")) {
     const home = profile.role === "admin" ? "/admin" : "/portal";
     return NextResponse.redirect(new URL(home, request.url));
   }

@@ -38,6 +38,12 @@ describe("static security review", () => {
     for (const file of actionFiles) {
       if (file.includes(`${path.sep}auth${path.sep}`)) continue; // login/logout are public entrypoints
       const content = fs.readFileSync(file, "utf8");
+      if (file.includes(`${path.sep}store${path.sep}`)) {
+        // Storefront has a rate-limited public order action + admin-guarded status update
+        expect(content.includes("checkRateLimit(")).toBe(true);
+        expect(content.includes("requireRole(")).toBe(true);
+        continue;
+      }
       const hasGuard =
         content.includes("requireRole(") || content.includes("requireAuth(");
       expect(hasGuard).toBe(true);

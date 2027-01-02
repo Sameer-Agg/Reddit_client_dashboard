@@ -1,138 +1,533 @@
 import Link from "next/link";
 import {
-  ArrowDownRight,
   ArrowRight,
-  BarChart3,
+  ArrowUpRight,
   Check,
-  CheckCheck,
-  CircleDot,
+  ChevronDown,
+  Clock,
+  CreditCard,
   FileText,
-  MessageCircle,
+  MessageSquare,
   ShieldCheck,
-  Sparkles,
+  Users,
+  X,
 } from "lucide-react";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { FaRedditAlien, FaTelegram } from "react-icons/fa6";
+import { SiBitcoin, SiTether } from "react-icons/si";
+import { SmoothScrollProvider } from "@/components/motion/smooth-scroll-provider";
+import { PublicHeader } from "@/components/layout/public-header";
+import { listPublicAccountsShowcase } from "@/features/store/queries";
+import { Badge } from "@/components/ui/badge";
 
-const workflow = [
+export const dynamic = "force-dynamic";
+
+const comparisonRows = [
+  ["Copy-paste templates", "Written around your topic and audience"],
+  ["Random subreddits", "Niche-matched, rules checked first"],
+  ["Brand-new accounts", "Aged 5–11 yr profiles with real history"],
+  ["Unclear scope & price", "Fixed price, 24-hour turnaround"],
+];
+
+const promises = [
+  "No fake engagement or vote manipulation",
+  "No hidden endorsements — affiliations are disclosed",
+  "Fixed pricing, zero surprise fees",
+  "Refund for any undelivered work",
+];
+
+const faqs = [
   {
-    number: "01",
-    title: "Get aligned",
-    description: "Your team scopes the work, audience, and publishing plan together.",
-    icon: <Sparkles className="h-5 w-5" aria-hidden="true" />,
+    q: "Can I choose my preferred subreddit?",
+    a: "Yes. We review its relevance and community rules before confirming the placement.",
   },
   {
-    number: "02",
-    title: "Review every draft",
-    description: "See what is ready, leave feedback, and approve before anything goes live.",
-    icon: <FileText className="h-5 w-5" aria-hidden="true" />,
+    q: "Can I provide my own content?",
+    a: "Absolutely. Share your draft, product info, or key talking points and we will review them.",
   },
   {
-    number: "03",
-    title: "Follow the results",
-    description: "Track published work and progress from one shared workspace.",
-    icon: <BarChart3 className="h-5 w-5" aria-hidden="true" />,
+    q: "How long does delivery take?",
+    a: "24 hours after order confirmation and receipt of complete requirements.",
+  },
+  {
+    q: "Can I order multiple posts or comments?",
+    a: "Yes. Use our Custom Order Builder to select exact quantities and get instant pricing.",
+  },
+  {
+    q: "Do you guarantee traffic or permanent placement?",
+    a: "No. Traffic, community responses, and moderation decisions are outside our control. We never offer fake engagement, hidden endorsements, or vote manipulation.",
+  },
+  {
+    q: "What is your refund policy?",
+    a: "Refunds are available for undelivered work. Completed work is non-refundable unless it differs from the agreed service. Removal by Reddit or community moderators is not covered.",
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const accounts = await listPublicAccountsShowcase();
+
   return (
-    <main className="min-h-dvh overflow-hidden bg-[#edf4f8] text-[#19364b] dark:bg-[#142635] dark:text-[#f1f3ed]">
-      <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
-        <Link href="/" aria-label="RedditOps home" className="flex items-center gap-2.5">
-          <span className="inline-flex h-10 w-10 overflow-hidden rounded-full ring-2 ring-primary/60 bg-slate-900">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand-logo.png" alt="RedditOps logo" className="h-full w-full scale-[1.32] object-cover" />
-          </span>
-          <span className="text-sm font-bold tracking-[-0.03em]">redditops<span className="text-primary">.</span></span>
-        </Link>
-        <nav aria-label="Main navigation" className="flex items-center gap-3 sm:gap-6">
-          <a href="#how-it-works" className="hidden text-sm font-medium text-[#5c7180] transition-colors hover:text-[#19364b] dark:text-[#aec1cd] dark:hover:text-white sm:inline">How it works</a>
-          <ThemeToggle className="hidden sm:inline-flex" />
-          <Link href="/login" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#19364b] px-4 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5 dark:bg-[#ef8b64] dark:text-[#19364b]">
-            Sign in <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </nav>
-      </header>
+    <SmoothScrollProvider>
+    <div className="min-h-dvh text-foreground">
+      <PublicHeader />
 
-      <section className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-12 sm:px-8 sm:pt-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-8 lg:px-12 lg:pb-28 lg:pt-20">
-        <div className="absolute -left-40 top-0 -z-0 h-[32rem] w-[32rem] rounded-full bg-[#ef8b64]/25 blur-[100px] dark:bg-[#ef8b64]/[0.08]" />
-        <div className="relative z-10 max-w-xl">
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#d6e2e9] bg-white/70 px-3.5 py-2 text-xs font-semibold text-[#5c7180] shadow-sm dark:border-[#345064] dark:bg-[#1d3444] dark:text-[#bdccd5]">
-            <span className="h-2 w-2 rounded-full bg-[#83ad1c] ring-4 ring-[#83ad1c]/15" />
-            A calmer way to run Reddit campaigns
-          </div>
-          <h1 className="max-w-[12ch] text-[3.5rem] font-semibold leading-[0.98] tracking-[-0.075em] sm:text-7xl lg:text-[5.4rem]">
-            Good work. <span className="text-[#c64537]">In the open.</span>
-          </h1>
-          <p className="mt-6 max-w-lg text-base leading-7 text-[#5c7180] sm:text-lg sm:leading-8 dark:text-[#aec1cd]">
-            A shared workspace for your Reddit marketing, from the first brief to the final live link. Know what is happening, what needs you, and what comes next.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Link href="/login" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#19364b] px-6 text-sm font-semibold text-white shadow-lg shadow-[#19364b]/10 transition-all hover:-translate-y-0.5 hover:shadow-xl dark:bg-[#ef8b64] dark:text-[#19364b]">
-              Open your workspace <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <a href="#how-it-works" className="inline-flex h-12 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-[#5c7180] transition-colors hover:bg-white/70 dark:text-[#bdccd5] dark:hover:bg-white/5">
-              See how it works <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-          </div>
-          <div className="mt-9 flex items-center gap-3 text-xs font-medium text-[#5c7180] dark:text-[#aec1cd]">
-            <span className="flex -space-x-2" aria-hidden="true">
-              <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#edf4f8] bg-[#efb49b] text-[10px] font-bold text-[#54382e] dark:border-[#142635]">A</span>
-              <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#edf4f8] bg-[#bfd7e4] text-[10px] font-bold text-[#33422f] dark:border-[#142635]">C</span>
-              <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#edf4f8] bg-[#e7c6c1] text-[10px] font-bold text-[#4a3b5f] dark:border-[#142635]">R</span>
-            </span>
-            <span>Agency and client, working side by side</span>
-          </div>
-        </div>
+      {/* HERO */}
+      <section className="relative overflow-hidden border-b border-border bg-[#141416] text-[#fafafa]">
+        <div className="bg-dot-grid pointer-events-none absolute inset-0 opacity-35" />
+        <div className="pointer-events-none absolute -left-24 top-0 h-[28rem] w-[28rem] rounded-full bg-[#e9372f]/10 blur-[120px]" />
+        <div className="pointer-events-none absolute -right-24 bottom-0 h-[26rem] w-[26rem] rounded-full bg-[#e9372f]/10 blur-[120px]" />
 
-        <div className="relative z-10 mx-auto w-full max-w-[36rem] lg:ml-auto">
-          <div className="absolute -right-5 -top-7 h-28 w-28 rounded-full border border-[#c6d59c] dark:border-[#465533]" />
-          <div className="absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-[#e7b695]/40 blur-2xl" />
-          <div className="relative rotate-[1deg] rounded-[1.7rem] border border-[#dfe3da] bg-white p-3 shadow-[0_32px_80px_-38px_rgba(31,41,27,0.32)] sm:p-4 dark:border-[#345064] dark:bg-[#1d3444] dark:shadow-black/30">
-            <div className="flex items-center justify-between border-b border-[#e5edf2] px-3 pb-4 dark:border-[#345064]">
-              <div className="flex items-center gap-2">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#f8dfd6] text-[#a43f33] dark:bg-[#543c3c] dark:text-[#ef8b64]"><CircleDot className="h-4 w-4" aria-hidden="true" /></span>
-                <div><p className="text-xs font-bold">Workspace</p><p className="mt-0.5 text-[10px] text-[#788e9c]">Acme Studio · Client view</p></div>
-              </div>
-              <span className="rounded-full bg-[#f0f5f8] px-2.5 py-1 text-[10px] font-semibold text-[#637b8b] dark:bg-[#252d25] dark:text-[#bac5b5]">This month</span>
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:px-12">
+          <div>
+            <div data-gsap="hero" className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#e9372f]/30 bg-[#e9372f]/10 px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#e9372f]">
+              <FaRedditAlien className="h-3.5 w-3.5" aria-hidden="true" />
+              Aged 5–11 Year Reddit Profiles
             </div>
-            <div className="grid grid-cols-3 gap-2.5 p-2 pt-4 sm:gap-3 sm:p-3 sm:pt-5">
-              {[["In progress", "08", "#ef8b64"], ["For review", "03", "#ef8b64"], ["Published", "12", "#c3dbe8"]].map(([label, value, color]) => (
-                <div key={label} className="rounded-xl border border-[#e5edf2] bg-[#f7fafc] p-3 sm:p-4 dark:border-[#345064] dark:bg-[#233d4f]">
-                  <span className="mb-3 block h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
-                  <p className="text-[10px] font-medium text-[#788e9c] sm:text-[11px]">{label}</p><p className="mt-1 text-2xl font-semibold tracking-[-0.05em]">{value}</p>
+
+            <h1 data-gsap="hero" className="text-4xl font-bold leading-[1.04] tracking-[-0.04em] text-[#fafafa] sm:text-6xl lg:text-[4.25rem]">
+              Stop being invisible on{" "}
+              <span className="kl-gradient-text">Reddit.</span>
+            </h1>
+
+            <p data-gsap="hero" className="mt-5 max-w-xl text-base leading-7 text-[#a1a1aa] sm:text-lg">
+              Your brand. Your niche. The right conversation. Custom Reddit{" "}
+              <strong className="text-[#fafafa]">Posts ($49)</strong> and{" "}
+              <strong className="text-[#fafafa]">Comments ($39)</strong> written
+              with context and a 24-hour turnaround.
+            </p>
+
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link
+                href="/order"
+                className="kl-gradient-bg inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius)] px-6 text-sm font-semibold text-white shadow-lg shadow-[#dc2626]/20 transition-all hover:-translate-y-0.5 hover:opacity-95"
+              >
+                Build Custom Order
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/accounts"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius)] border border-[#3f3f46] bg-[#141416] px-6 text-sm font-semibold text-[#fafafa] transition-colors hover:border-slate-500 hover:bg-[#18181b]"
+              >
+                <Users className="h-4 w-4 text-[#e9372f]" aria-hidden="true" />
+                Browse Aged Accounts
+              </Link>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs text-[#a1a1aa]">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                Aged accounts available now
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-[#e9372f]" />
+                24h turnaround
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+                Disclosed &amp; manual
+              </span>
+            </div>
+          </div>
+
+          {/* Stitch Obsidian Execution Telemetry Card */}
+          <div data-gsap="hero" className="relative rounded-2xl border border-[#27272a] bg-[#141416] p-6 shadow-xl shadow-black/50 sm:p-7">
+            <div className="flex items-center justify-between border-b border-[#27272a] pb-4">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex h-9 w-9 overflow-hidden rounded-full border border-[#27272a] bg-[#18181b]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/brand-logo.png"
+                    alt="RedditOps"
+                    className="h-full w-full scale-[1.32] object-cover"
+                  />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-[#fafafa]">
+                    Execution Telemetry
+                  </p>
+                  <p className="font-mono text-[11px] text-[#a1a1aa]">
+                    MANUAL DESK · VERIFIED
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10b981]/10 px-3 py-1 font-mono text-[11px] font-medium text-[#34d399]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#10b981]" />
+                Active
+              </span>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <div className="rounded-xl border border-[#27272a] bg-[#18181b] p-4">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[#a1a1aa]">
+                  Reddit Post
+                </p>
+                <p className="mt-1 font-mono text-3xl font-bold tabular-nums text-[#fafafa]">
+                  $49
+                </p>
+                <p className="mt-1 text-xs text-[#a1a1aa]">
+                  Research + custom copy
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#27272a] bg-[#18181b] p-4">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[#a1a1aa]">
+                  Reddit Comment
+                </p>
+                <p className="mt-1 font-mono text-3xl font-bold tabular-nums text-[#e9372f]">
+                  $39
+                </p>
+                <p className="mt-1 text-xs text-[#a1a1aa]">
+                  Thread review + reply
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 space-y-2">
+              {(accounts.length > 0
+                ? accounts.slice(0, 3)
+                : [
+                    { label: "Acc-1", status: "active" as const, karma: 90, accountAgeYears: 11 },
+                    { label: "Acc-2", status: "active" as const, karma: 85, accountAgeYears: 9 },
+                    { label: "Acc-3", status: "in_use" as const, karma: 77, accountAgeYears: 6 },
+                  ]
+              ).map((acc) => (
+                <div
+                  key={acc.label}
+                  className="flex items-center justify-between rounded-xl border border-[#27272a] bg-[#18181b] px-3.5 py-2.5 text-xs"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-mono font-semibold text-[#fafafa]">
+                      {acc.label}
+                    </span>
+                    <span className="font-mono text-[#a1a1aa]">
+                      {acc.karma !== null ? `${acc.karma} karma` : "Verified"} ·{" "}
+                      {acc.accountAgeYears !== null ? `${acc.accountAgeYears}y` : "Aged"}
+                    </span>
+                  </div>
+                  <span
+                    className={
+                      acc.status === "active"
+                        ? "rounded-full bg-[#10b981]/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#34d399]"
+                        : "rounded-full bg-[#f59e0b]/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#fbbf24]"
+                    }
+                  >
+                    {acc.status === "active" ? "Available" : "Booked"}
+                  </span>
                 </div>
               ))}
             </div>
-            <div className="mx-2 mb-2 rounded-xl border border-[#e5edf2] p-3 sm:mx-3 sm:mb-3 sm:p-4 dark:border-[#345064]">
-              <div className="mb-3 flex items-center justify-between"><div><p className="text-xs font-bold">Recent deliverables</p><p className="mt-1 text-[10px] text-[#788e9c]">A clear view of what is moving</p></div><span className="text-[10px] font-semibold text-[#c64537]">View all <span aria-hidden="true">↗</span></span></div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-3 rounded-lg bg-[#edf4f8] p-2.5 dark:bg-[#233d4f]"><span className="grid h-8 w-8 place-items-center rounded-lg bg-[#f8e7e1] text-[#aa4b3b]"><MessageCircle className="h-4 w-4" aria-hidden="true" /></span><div className="min-w-0 flex-1"><p className="truncate text-[11px] font-semibold">Community launch thread</p><p className="mt-0.5 text-[10px] text-[#788e9c]">r/startups · Draft ready</p></div><span className="rounded-full bg-[#f8e7e1] px-2 py-1 text-[9px] font-semibold text-[#a34e3d]">Review</span></div>
-                <div className="flex items-center gap-3 rounded-lg p-2.5"><span className="grid h-8 w-8 place-items-center rounded-lg bg-[#f8e7e1] text-[#a34e3d]"><CheckCheck className="h-4 w-4" aria-hidden="true" /></span><div className="min-w-0 flex-1"><p className="truncate text-[11px] font-semibold">Founder AMA recap</p><p className="mt-0.5 text-[10px] text-[#788e9c]">r/saas · Published yesterday</p></div><span className="rounded-full bg-[#f8e7e1] px-2 py-1 text-[9px] font-semibold text-[#a34e3d]">Live</span></div>
-              </div>
+            <div className="mt-5 h-1 w-full rounded-full bg-gradient-to-r from-[#e9372f] to-[#d1382e]" />
+
+            <Link
+              href="/accounts"
+              className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#27272a] bg-[#18181b] py-2.5 text-xs font-semibold text-[#fafafa] transition-colors hover:border-[#e9372f] hover:text-[#e9372f]"
+            >
+              Inspect full inventory
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* SERVICES */}
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-12">
+        <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+              Two Core Services
+            </p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+              Simple pricing. Zero guesswork.
+            </h2>
+          </div>
+          <p className="max-w-md text-sm text-muted">
+            Order single placements or mix custom volumes of posts and comments
+            in one checkout with instant total calculation.
+          </p>
+        </div>
+
+        <div data-gsap="stagger" className="grid gap-6 md:grid-cols-2">
+          <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface p-7 transition-all hover:border-primary/60 hover:shadow-xl">
+            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#dc2626] to-[#ea580c]" />
+            <div className="flex items-center justify-between">
+              <Badge variant="primary">SERVICE 01</Badge>
+              <FileText className="h-5 w-5 text-primary" aria-hidden="true" />
             </div>
-            <div className="absolute -bottom-5 -right-2 flex items-center gap-2 rounded-xl border border-[#d6e2e9] bg-white px-3 py-2.5 shadow-lg sm:-right-5 dark:border-[#345064] dark:bg-[#233d4f]"><span className="grid h-7 w-7 place-items-center rounded-full bg-[#f8e7e1] text-[#a34e3d]"><Check className="h-4 w-4" aria-hidden="true" /></span><span className="text-[10px] font-semibold">Nothing goes live without your say</span></div>
+            <h3 className="mt-5 text-2xl font-bold tracking-tight">
+              Reddit Posts
+            </h3>
+            <p className="mt-2 text-sm text-muted">
+              Start a conversation worth having — product launches, service
+              introductions, or genuine community feedback.
+            </p>
+            <ul className="mt-6 flex-1 space-y-3 text-sm">
+              {[
+                "Niche-specific community research & rules check",
+                "Custom content written in the community's tone",
+                "Published manually where permitted from aged profiles",
+                "You review drafts before confirmation",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 flex items-center justify-between border-t border-border pt-5">
+              <div>
+                <span className="font-mono text-4xl font-bold">$49</span>
+                <span className="ml-1 text-sm text-muted">/ post</span>
+              </div>
+              <Link
+                href="/order?posts=1&comments=0"
+                className="kl-gradient-bg inline-flex h-11 items-center gap-2 rounded-[var(--radius)] px-5 text-sm font-semibold text-white hover:opacity-90"
+              >
+                Order Post
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface p-7 transition-all hover:border-primary/60 hover:shadow-xl">
+            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#ea580c] to-[#f59e0b]" />
+            <div className="flex items-center justify-between">
+              <Badge variant="warning">SERVICE 02</Badge>
+              <MessageSquare
+                className="h-5 w-5 text-primary"
+                aria-hidden="true"
+              />
+            </div>
+            <h3 className="mt-5 text-2xl font-bold tracking-tight">
+              Reddit Comments
+            </h3>
+            <p className="mt-2 text-sm text-muted">
+              The conversation has already started. Send us a thread and we
+              craft a helpful, context-aware reply.
+            </p>
+            <ul className="mt-6 flex-1 space-y-3 text-sm">
+              {[
+                "Full thread review for context and tone",
+                "Value-first reply written specifically for the discussion",
+                "Transparent mentions — affiliations are disclosed",
+                "24-hour turnaround after confirmation",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 flex items-center justify-between border-t border-border pt-5">
+              <div>
+                <span className="font-mono text-4xl font-bold">$39</span>
+                <span className="ml-1 text-sm text-muted">/ comment</span>
+              </div>
+              <Link
+                href="/order?posts=0&comments=1"
+                className="kl-gradient-bg inline-flex h-11 items-center gap-2 rounded-[var(--radius)] px-5 text-sm font-semibold text-white hover:opacity-90"
+              >
+                Order Comment
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      <section id="how-it-works" className="border-y border-[#d6e2e9] bg-white/55 dark:border-[#345064] dark:bg-[#151a15]">
-        <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
-          <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#c64537]">The workflow</p><h2 className="mt-3 max-w-lg text-3xl font-semibold tracking-[-0.055em] sm:text-4xl">From brief to live, <span className="text-[#788e9c]">without the guesswork.</span></h2></div>
-            <p className="max-w-sm text-sm leading-6 text-[#5c7180] dark:text-[#aec1cd]">One shared place for the plan, the conversation, and every piece of work in between.</p>
+      {/* COMPARISON */}
+      <section className="border-y border-border bg-surface/50">
+        <div className="mx-auto max-w-5xl px-5 py-20 sm:px-8 lg:px-12">
+          <div className="mb-10 text-center">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+              Why RedditOps
+            </p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+              The Usual Way vs. The RedditOps Way
+            </h2>
           </div>
-          <div className="grid gap-3 md:grid-cols-3">
-            {workflow.map((step) => <article key={step.number} className="group rounded-2xl border border-[#d6e2e9] bg-[#f7fafc] p-5 transition-transform hover:-translate-y-1 sm:p-6 dark:border-[#345064] dark:bg-[#203a4c]"><div className="mb-8 flex items-center justify-between"><span className="text-xs font-semibold tracking-widest text-[#9aa397]">{step.number}</span><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#f8e7e1] text-[#a34e3d] transition-transform group-hover:rotate-[-6deg] dark:bg-[#303e24] dark:text-[#ef8b64]">{step.icon}</span></div><h3 className="text-lg font-semibold tracking-tight">{step.title}</h3><p className="mt-2 max-w-xs text-sm leading-6 text-[#5c7180] dark:text-[#aec1cd]">{step.description}</p></article>)}
+
+          <div className="overflow-hidden rounded-2xl border border-border bg-surface">
+            <div className="grid grid-cols-2 border-b border-border bg-background/60 px-6 py-4 font-mono text-xs font-semibold uppercase tracking-wider">
+              <span className="text-muted">The Usual Way</span>
+              <span className="text-primary">The RedditOps Way</span>
+            </div>
+            <div className="divide-y divide-border">
+              {comparisonRows.map(([usual, ours]) => (
+                <div
+                  key={usual}
+                  className="grid grid-cols-1 gap-2 px-6 py-4 text-sm sm:grid-cols-2 sm:gap-4"
+                >
+                  <span className="inline-flex items-center gap-2 text-muted">
+                    <X
+                      className="h-4 w-4 shrink-0 text-danger/70"
+                      aria-hidden="true"
+                    />
+                    {usual}
+                  </span>
+                  <span className="inline-flex items-center gap-2 font-medium text-foreground">
+                    <Check
+                      className="h-4 w-4 shrink-0 text-success"
+                      aria-hidden="true"
+                    />
+                    {ours}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-16 lg:px-12">
-        <div className="flex items-start gap-3"><span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#f8dfd6] text-[#a43f33] dark:bg-[#543c3c] dark:text-[#ef8b64]"><ShieldCheck className="h-5 w-5" aria-hidden="true" /></span><div><p className="text-sm font-semibold">A private workspace, provisioned by your agency</p><p className="mt-1 text-sm text-[#5c7180] dark:text-[#aec1cd]">Your team will share sign-in details when your account is ready.</p></div></div>
-        <Link href="/login" className="inline-flex h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-[#d6e2e9] px-5 text-sm font-semibold transition-colors hover:bg-white sm:self-auto dark:border-[#345064] dark:hover:bg-[#233d4f]">Go to sign in <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+      {/* 3 STEPS + TRUST */}
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-12">
+        <div className="mb-10 text-center">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Get started in 3 simple steps
+          </h2>
+          <p className="mt-2 font-mono text-xs uppercase tracking-wider text-muted">
+            24-hour turnaround after confirmation
+          </p>
+        </div>
+
+        <div data-gsap="stagger" className="grid gap-5 md:grid-cols-3">
+          {[
+            [
+              "01",
+              "Generate Your Order ID",
+              "Pick a preset plan or exact quantities of posts ($49) and comments ($39) to calculate your total instantly.",
+            ],
+            [
+              "02",
+              "Pay via Cryptomus or Telegram",
+              "Checkout with Cryptomus right away, or copy your Order ID and message our Telegram bot for other payment methods.",
+            ],
+            [
+              "03",
+              "Receive Live Delivery",
+              "We review rules, publish manually from aged accounts, and send live links within 24 hours.",
+            ],
+          ].map(([num, title, desc]) => (
+            <div
+              key={num}
+              className="rounded-2xl border border-border bg-surface p-6"
+            >
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 font-mono text-xs font-bold text-primary">
+                {num}
+              </span>
+              <h3 className="mt-4 text-lg font-semibold">{title}</h3>
+              <p className="mt-2 text-sm leading-6 text-muted">{desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-8 grid gap-5 md:grid-cols-2">
+          <div className="flex items-start gap-4 rounded-2xl border border-border bg-surface p-6">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+              <CreditCard className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h3 className="font-semibold">Simple Payment Options</h3>
+                <p className="mt-1 text-sm text-muted">
+                  Pay with <strong>Crypto via Cryptomus</strong> directly after
+                  generating your Order ID, or contact our Telegram bot for
+                  Credit Card and additional methods.
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-muted">
+                  <span className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px]">
+                    <SiBitcoin className="h-3.5 w-3.5 text-amber-400" /> BTC
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px]">
+                    <SiTether className="h-3.5 w-3.5 text-emerald-400" /> USDT
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px]">
+                    <FaTelegram className="h-3.5 w-3.5 text-sky-400" /> Telegram
+                  </span>
+                </div>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-4 rounded-2xl border border-border bg-surface p-6">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-success/10 text-success">
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h3 className="font-semibold">Our Promises</h3>
+              <ul className="mt-1.5 space-y-1 text-sm text-muted">
+                {promises.map((p) => (
+                  <li key={p} className="flex items-center gap-2">
+                    <Check className="h-3.5 w-3.5 shrink-0 text-success" />
+                    <span>{p}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
       </section>
-      <footer className="border-t border-[#d6e2e9] px-5 py-5 text-center text-xs text-[#788e9c] dark:border-[#345064]">© RedditOps · Thoughtful campaigns, clearly delivered.</footer>
-    </main>
+
+      {/* FAQ */}
+      <section className="border-t border-border bg-surface/40">
+        <div className="mx-auto max-w-4xl px-5 py-20 sm:px-8 lg:px-12">
+          <div className="mb-10 text-center">
+            <h2 className="text-3xl font-bold tracking-tight">
+              Frequently Asked Questions
+            </h2>
+            <p className="mt-2 text-sm text-muted">
+              Clear answers. Transparent expectations.
+            </p>
+          </div>
+          <div className="space-y-3">
+            {faqs.map((item) => (
+              <details
+                key={item.q}
+                className="group rounded-xl border border-border bg-surface px-5 py-4 transition-colors open:border-primary/40"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-foreground [&::-webkit-details-marker]:hidden">
+                  <span>{item.q}</span>
+                  <ChevronDown
+                    className="h-4 w-4 shrink-0 text-muted transition-transform duration-200 group-open:rotate-180 group-open:text-primary"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <p className="mt-2.5 text-sm leading-6 text-muted">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FINAL CTA */}
+      <section className="relative overflow-hidden border-t border-border bg-[#141416] px-5 py-20 text-center text-[#fafafa]">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f97316]/60 to-transparent" />
+        <div className="mx-auto max-w-2xl">
+          <h2 className="text-3xl font-bold tracking-tight text-[#fafafa] sm:text-4xl">
+            Let&apos;s get people talking.
+          </h2>
+          <p className="mt-3 text-sm text-[#a1a1aa] sm:text-base">
+            Research. Relevance. Delivery. Start your custom Reddit campaign in
+            under 60 seconds.
+          </p>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link
+              href="/order"
+              className="kl-gradient-bg inline-flex h-12 w-full items-center justify-center gap-2 rounded-[var(--radius)] px-6 text-sm font-semibold text-white hover:opacity-95 sm:w-auto"
+            >
+              Create Custom Order
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/order"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[var(--radius)] border border-[#3f3f46] bg-[#141416] px-6 text-sm font-semibold text-[#fafafa] hover:border-[#e9372f] hover:text-[#e9372f] sm:w-auto"
+            >
+              <FaTelegram className="h-4 w-4 text-[#e9372f]" aria-hidden="true" />
+              More Payment Methods
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <footer className="border-t border-border px-5 py-6 text-center font-mono text-xs text-muted">
+        © RedditOps · The Right Topic. The Right Community.
+      </footer>
+    </div>
+    </SmoothScrollProvider>
   );
 }

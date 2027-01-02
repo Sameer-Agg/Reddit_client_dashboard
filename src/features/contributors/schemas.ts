@@ -28,6 +28,9 @@ export const createContributorSchema = z.object({
     .max(60)
     .transform(normalizeRedditUsername),
   status: z.enum(contributorStatusValues).default("active"),
+  accountAgeYears: z.coerce.number().min(0).max(30).optional().nullable(),
+  karma: z.coerce.number().int().min(0).max(10_000_000).optional().nullable(),
+  niche: z.string().trim().max(120).optional().or(z.literal("")),
   notes: z.string().trim().max(1000).optional().or(z.literal("")),
 });
 

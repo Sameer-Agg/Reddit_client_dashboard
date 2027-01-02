@@ -96,7 +96,7 @@ export async function getClientDashboardData(clientId: string) {
         comment_quota?: number;
       } | null;
 
-      const [rpcRes, deliverablesRes, brandRes] = await Promise.all([
+      const [rpcRes, deliverablesRes, brandRes, assignRes] = await Promise.all([
         admin.rpc("get_project_quota_summary", { p_project_id: p.id }),
         admin
           .from("deliverables")
@@ -106,6 +106,10 @@ export async function getClientDashboardData(clientId: string) {
           .from("project_brand_accounts")
           .select("brand_accounts(id, reddit_username, status)")
           .eq("project_id", p.id),
+        admin
+          .from("assignments")
+          .select("contributors(id, reddit_username, status)")
+          .eq("project_id", p.id),
       ]);
 
       const q = Array.isArray(rpcRes.data)
@@ -114,18 +118,37 @@ export async function getClientDashboardData(clientId: string) {
       const postQuota = q?.post_quota ?? order?.post_quota ?? 0;
       const commentQuota = q?.comment_quota ?? order?.comment_quota ?? 0;
 
-      const brandAccounts = (brandRes.data ?? []).map((row) => {
-        const ba = row.brand_accounts as {
-          id?: string;
-          reddit_username?: string;
-          status?: string;
-        } | null;
-        return {
-          id: ba?.id ?? "",
-          reddit_username: ba?.reddit_username ?? "",
-          status: ba?.status ?? "active",
-        };
-      });
+      const assignedBrandAccounts = (brandRes.data ?? [])
+        .map((row) => {
+          const ba = row.brand_accounts as {
+            id?: string;
+            reddit_username?: string;
+            status?: string;
+          } | null;
+          return {
+            id: ba?.id ?? "",
+            reddit_username: ba?.reddit_username ?? "",
+            status: ba?.status ?? "active",
+          };
+        })
+        .filter((a) => a.id && a.reddit_username);
+
+      const assignedAgencyAccounts = (assignRes.data ?? [])
+        .map((row) => {
+          const c = row.contributors as {
+            id?: string;
+            reddit_username?: string;
+            status?: string;
+          } | null;
+          return {
+            id: c?.id ?? "",
+            reddit_username: c?.reddit_username ?? "",
+            status: c?.status ?? "active",
+          };
+        })
+        .filter((a) => a.id && a.reddit_username);
+
+      const brandAccounts = [...assignedAgencyAccounts, ...assignedBrandAccounts];
 
       return {
         projectId: p.id as string,

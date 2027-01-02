@@ -1,9 +1,8 @@
 import {
-  Bell,
-  FileCheck2,
+  FileUp,
   LayoutDashboard,
   LogOut,
-  MessageSquare,
+  Shield,
   User,
 } from "lucide-react";
 import { requireRole } from "@/features/auth/session";
@@ -19,6 +18,10 @@ export default async function PortalLayout({
   children: React.ReactNode;
 }) {
   const { userId, profile, email } = await requireRole("client");
+  const hasRealEmail = Boolean(
+    email && !email.endsWith("@clients.redditops.local")
+  );
+  const footerLabel = hasRealEmail ? email : profile.name;
   const { items, unreadCount } = await listUserNotifications(userId, {
     page: 1,
     pageSize: 8,
@@ -26,7 +29,7 @@ export default async function PortalLayout({
 
   return (
     <AppShell
-      title="Client Portal"
+      title="RedditOps"
       subtitle={profile.company ?? profile.name}
       headerSlot={
         <RealtimeNotificationToaster
@@ -43,19 +46,14 @@ export default async function PortalLayout({
           icon: <LayoutDashboard className="h-4 w-4" aria-hidden="true" />,
         },
         {
-          href: "/portal/deliverables",
-          label: "Deliverables",
-          icon: <FileCheck2 className="h-4 w-4" aria-hidden="true" />,
+          href: "/portal/accounts",
+          label: "Assigned Accounts",
+          icon: <Shield className="h-4 w-4" aria-hidden="true" />,
         },
         {
-          href: "/portal/chat",
-          label: "Chat",
-          icon: <MessageSquare className="h-4 w-4" aria-hidden="true" />,
-        },
-        {
-          href: "/portal/notifications",
-          label: "Notifications",
-          icon: <Bell className="h-4 w-4" aria-hidden="true" />,
+          href: "/portal/tasks",
+          label: "Progress",
+          icon: <FileUp className="h-4 w-4" aria-hidden="true" />,
         },
         {
           href: "/portal/profile",
@@ -65,13 +63,13 @@ export default async function PortalLayout({
       ]}
       footerSlot={
         <div className="flex flex-col gap-2">
-          <p className="truncate text-xs text-white/75">{email}</p>
+          <p className="truncate text-xs text-muted">{footerLabel}</p>
           <form action={logoutAction}>
             <Button
               type="submit"
               variant="outline"
               size="sm"
-              className="w-full border-white/25 bg-white/10 text-white hover:bg-white/20"
+              className="w-full"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               Sign out

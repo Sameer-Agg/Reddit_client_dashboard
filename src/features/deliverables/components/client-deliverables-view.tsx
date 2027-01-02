@@ -103,66 +103,78 @@ export function ClientDeliverablesView({
   const totalPages = Math.max(1, Math.ceil(data.total / data.pageSize));
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <RealtimeRefresh
         channelName="client-deliverables"
         tables="deliverables,deliverable_events,orders"
       />
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Deliverables
-          </h1>
-          <p className="text-sm text-muted">
-            Review drafts, approve content or request changes, and inspect live
-            Reddit links.
-          </p>
-        </div>
+      <div className="relative overflow-hidden rounded-2xl border border-[#27272a] bg-gradient-to-br from-[#141416] via-[#18181b] to-[#141416] px-6 py-6 shadow-xl shadow-black/40 sm:px-8">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#e9372f] via-[#ed774e] to-[#e2ba8e]" />
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#ed774e]">
+              Drafts &amp; Live Links
+            </span>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#fafafa] sm:text-3xl">
+              Deliverables
+            </h1>
+            <p className="mt-1 text-sm text-[#a1a1aa]">
+              Review drafts, approve content or request changes, and inspect live
+              Reddit links.
+            </p>
+          </div>
 
-        <div className="flex flex-wrap gap-2">
-          <select
-            aria-label="Filter by type"
-            value={initialType}
-            onChange={(e) => applyFilters(e.target.value, initialStatus)}
-            className="h-10 rounded-[var(--radius)] border border-border bg-surface px-3 text-sm"
-          >
-            <option value="all">All types</option>
-            <option value="post">Posts</option>
-            <option value="comment">Comments</option>
-          </select>
+          <div className="flex flex-wrap gap-2">
+            <select
+              aria-label="Filter by type"
+              value={initialType}
+              onChange={(e) => applyFilters(e.target.value, initialStatus)}
+              className="h-10 rounded-lg border border-[#27272a] bg-[#09090b] px-3 text-xs font-semibold text-[#fafafa] focus:border-[#e9372f] focus:outline-none"
+            >
+              <option value="all">All types</option>
+              <option value="post">Posts</option>
+              <option value="comment">Comments</option>
+            </select>
 
-          <select
-            aria-label="Filter by status"
-            value={initialStatus}
-            onChange={(e) => applyFilters(initialType, e.target.value)}
-            className="h-10 rounded-[var(--radius)] border border-border bg-surface px-3 text-sm"
-          >
-            <option value="all">All statuses</option>
-            <option value="client_review">Awaiting Review</option>
-            <option value="approved">Approved</option>
-            <option value="published">Published</option>
-            <option value="changes_requested">Changes Requested</option>
-            <option value="drafting">Drafting</option>
-            <option value="queued">Queued</option>
-          </select>
+            <select
+              aria-label="Filter by status"
+              value={initialStatus}
+              onChange={(e) => applyFilters(initialType, e.target.value)}
+              className="h-10 rounded-lg border border-[#27272a] bg-[#09090b] px-3 text-xs font-semibold text-[#fafafa] focus:border-[#e9372f] focus:outline-none"
+            >
+              <option value="all">All statuses</option>
+              <option value="client_review">Awaiting Review</option>
+              <option value="approved">Approved</option>
+              <option value="published">Published</option>
+              <option value="changes_requested">Changes Requested</option>
+              <option value="drafting">Drafting</option>
+              <option value="queued">Queued</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: "Published", value: summary.published, tone: "text-success" },
-          { label: "Awaiting your review", value: summary.awaitingReview, tone: "text-warning" },
-          { label: "In progress", value: summary.inProgress, tone: "text-primary" },
-          { label: "Queued / not started", value: summary.notStarted, tone: "text-muted" },
+          { label: "Published", value: summary.published, tone: "text-[#34d399]", dot: "bg-[#10b981]" },
+          { label: "Awaiting review", value: summary.awaitingReview, tone: "text-[#fbbf24]", dot: "bg-[#f59e0b]" },
+          { label: "In progress", value: summary.inProgress, tone: "text-[#e9372f]", dot: "bg-[#e9372f]" },
+          { label: "Queued", value: summary.notStarted, tone: "text-[#a1a1aa]", dot: "bg-[#71717a]" },
         ].map((s) => (
-          <Card key={s.label}>
-            <CardContent className="p-4">
-              <p className="text-xs font-medium text-muted">{s.label}</p>
-              <p className={`mt-1 text-2xl font-semibold tracking-tight ${s.tone}`}>
-                {s.value}
+          <div
+            key={s.label}
+            className="rounded-2xl border border-[#27272a] bg-[#141416] p-5 shadow-sm"
+          >
+            <div className="flex items-center justify-between">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#a1a1aa]">
+                {s.label}
               </p>
-            </CardContent>
-          </Card>
+              <span className={`h-2 w-2 rounded-full ${s.dot}`} />
+            </div>
+            <p className={`mt-2 font-mono text-3xl font-bold tabular-nums ${s.tone}`}>
+              {s.value}
+            </p>
+          </div>
         ))}
       </div>
 

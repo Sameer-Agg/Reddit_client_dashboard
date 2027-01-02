@@ -6,6 +6,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { logAuditEvent } from "@/features/audit/logger";
 import { sanitizePlainText } from "@/lib/sanitize";
 import { err, ok, type ActionResult } from "@/lib/errors";
+import { isProjectReadyToReleaseUnusedAccounts } from "@/features/tasks/guarantee";
 import {
   assignBrandAccountSchema,
   assignContributorSchema,
@@ -267,4 +268,184 @@ export async function createInternalNoteAction(
 
   revalidatePath(`/admin/projects/${parsed.data.projectId}`);
   return ok({ id: data.id });
+}
+
+/** Replace the assigned Reddit accounts on a project in one click. */
+export async function setProjectAccountsAction(input: {
+  projectId: string;
+  contributorIds: string[];
+}): Promise<ActionResult<{ projectId: string; count: number }>> {
+  const { userId: adminId } = await requireRole("admin");
+  const projectId = input.projectId;
+  const uniqueIds = [...new Set(input.contributorIds.filter(Boolean))];
+
+  const admin = createSupabaseAdminClient();
+
+  // Enforce exclusive assignment: block accounts already assigned to another client project
+  if (uniqueIds.length > 0) {
+    const { data: conflicts, error: conflictErr } = await admin
+      .from("assignments")
+      .select("contributor_id, project_id")
+      .in("contributor_id", uniqueIds)
+      .neq("project_id", projectId);
+
+    if (conflictErr) return err("INTERNAL_ERROR", conflictErr.message);
+    if (conflicts && conflicts.length > 0) {
+      return err(
+        "CONFLICT",
+        "One or more selected accounts are already assigned to another client."
+      );
+    }
+  }
+
+  const { error: delErr } = await admin
+    .from("assignments")
+    .delete()
+    .eq("project_id", projectId);
+
+  if (delErr) return err("INTERNAL_ERROR", delErr.message);
+
+  if (uniqueIds.length > 0) {
+    const { error: insErr } = await admin.from("assignments").insert(
+      uniqueIds.map((contributorId) => ({
+        project_id: projectId,
+        contributor_id: contributorId,
+      }))
+    );
+    if (insErr) return err("INTERNAL_ERROR", insErr.message);
+  }
+
+  await logAuditEvent({
+    actorId: adminId,
+    action: "project.accounts_updated",
+    entityType: "project",
+    entityId: projectId,
+    metadata: { contributor_ids: uniqueIds, count: uniqueIds.length },
+  });
+
+  revalidatePath("/admin");
+  revalidatePath(`/admin/projects/${projectId}`);
+  revalidatePath("/portal");
+  return ok({ projectId, count: uniqueIds.length });
+}
+
+export async function releaseUnusedAccountsForProject(
+  projectId: string
+): Promise<{ releasedCount: number; ready: boolean }> {
+  const admin = createSupabaseAdminClient();
+
+  const [tasksRes, assignsRes, delivRes, actRes] = await Promise.all([
+    admin
+      .from("project_tasks")
+      .select("status, guarantee_expires_at, contributor_id")
+      .eq("project_id", projectId),
+    admin
+      .from("assignments")
+      .select("id, contributor_id")
+      .eq("project_id", projectId),
+    admin
+      .from("deliverables")
+      .select("contributor_id")
+      .eq("project_id", projectId),
+    admin
+      .from("account_activities")
+      .select("contributor_id")
+      .eq("project_id", projectId),
+  ]);
+
+  const tasks = (tasksRes.data ?? []) as Array<{
+    status: string;
+    guarantee_expires_at: string | null;
+    contributor_id: string | null;
+  }>;
+
+  const ready = isProjectReadyToReleaseUnusedAccounts({ tasks });
+  if (!ready) {
+    return { releasedCount: 0, ready: false };
+  }
+
+  const assignments = (assignsRes.data ?? []) as Array<{
+    id: string;
+    contributor_id: string;
+  }>;
+  if (assignments.length === 0) {
+    return { releasedCount: 0, ready: true };
+  }
+
+  const usedIds = new Set<string>();
+  for (const t of tasks) {
+    if (t.contributor_id) usedIds.add(t.contributor_id);
+  }
+  for (const d of (delivRes.data ?? []) as Array<{ contributor_id: string | null }>) {
+    if (d.contributor_id) usedIds.add(d.contributor_id);
+  }
+  for (const a of (actRes.data ?? []) as Array<{ contributor_id: string | null }>) {
+    if (a.contributor_id) usedIds.add(a.contributor_id);
+  }
+
+  const unusedAssignments = assignments.filter(
+    (a) => !usedIds.has(a.contributor_id)
+  );
+  if (unusedAssignments.length === 0) {
+    return { releasedCount: 0, ready: true };
+  }
+
+  const unusedContribIds = unusedAssignments.map((a) => a.contributor_id);
+  await admin
+    .from("assignments")
+    .delete()
+    .in(
+      "id",
+      unusedAssignments.map((a) => a.id)
+    );
+
+  // Set released accounts back to 'active' if not assigned to another project
+  const { data: stillAssigned } = await admin
+    .from("assignments")
+    .select("contributor_id")
+    .in("contributor_id", unusedContribIds);
+
+  const stillSet = new Set(
+    ((stillAssigned ?? []) as Array<{ contributor_id: string }>).map(
+      (r) => r.contributor_id
+    )
+  );
+  const toFree = unusedContribIds.filter((id) => !stillSet.has(id));
+  if (toFree.length > 0) {
+    await admin
+      .from("contributors")
+      .update({ status: "active" })
+      .in("id", toFree)
+      .eq("status", "in_use");
+  }
+
+  return { releasedCount: unusedAssignments.length, ready: true };
+}
+
+export async function releaseUnusedAccountsAction(
+  projectId: string
+): Promise<ActionResult<{ releasedCount: number }>> {
+  const { userId: adminId } = await requireRole("admin");
+  const { releasedCount, ready } =
+    await releaseUnusedAccountsForProject(projectId);
+
+  if (!ready) {
+    return err(
+      "CONFLICT",
+      "Unused accounts can be released once all tasks are completed and all 7-day guarantee timers have ended."
+    );
+  }
+
+  await logAuditEvent({
+    actorId: adminId,
+    action: "project.unused_accounts_released",
+    entityType: "project",
+    entityId: projectId,
+    metadata: { released_count: releasedCount },
+  });
+
+  revalidatePath("/admin");
+  revalidatePath(`/admin/projects/${projectId}`);
+  revalidatePath("/portal/accounts");
+  return ok({ releasedCount });
 }

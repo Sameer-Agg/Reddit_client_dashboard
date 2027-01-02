@@ -1,9 +1,6 @@
 import {
-  FileText,
-  LayoutDashboard,
+  ClipboardList,
   LogOut,
-  Package,
-  ScrollText,
   Users,
   UserCheck,
 } from "lucide-react";
@@ -40,8 +37,8 @@ export default async function AdminLayout({
       navItems={[
         {
           href: "/admin",
-          label: "Dashboard",
-          icon: <LayoutDashboard className="h-4 w-4" aria-hidden="true" />,
+          label: "Orders & Assign",
+          icon: <ClipboardList className="h-4 w-4" aria-hidden="true" />,
         },
         {
           href: "/admin/clients",
@@ -53,31 +50,16 @@ export default async function AdminLayout({
           label: "Accounts",
           icon: <UserCheck className="h-4 w-4" aria-hidden="true" />,
         },
-        {
-          href: "/admin/packages",
-          label: "Packages & Orders",
-          icon: <Package className="h-4 w-4" aria-hidden="true" />,
-        },
-        {
-          href: "/admin/projects",
-          label: "Projects",
-          icon: <FileText className="h-4 w-4" aria-hidden="true" />,
-        },
-        {
-          href: "/admin/audit-log",
-          label: "Audit Log",
-          icon: <ScrollText className="h-4 w-4" aria-hidden="true" />,
-        },
       ]}
       footerSlot={
         <div className="flex flex-col gap-2">
-          <p className="truncate text-xs text-white/75">{email}</p>
+          <p className="truncate text-xs text-muted">{email}</p>
           <form action={logoutAction}>
             <Button
               type="submit"
               variant="outline"
               size="sm"
-              className="w-full border-white/25 bg-white/10 text-white hover:bg-white/20"
+              className="w-full"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               Sign out

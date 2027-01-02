@@ -1,90 +1,62 @@
 import { requireRole } from "@/features/auth/session";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import type { BrandAccountRow } from "@/types/database";
-
+import { ResetPasswordCard } from "@/features/auth/components/reset-password-card";
 
 export default async function ClientProfilePage() {
-  const { userId, email, profile } = await requireRole("client");
-
-  const admin = createSupabaseAdminClient();
-  const { data: brandAccounts } = await admin
-    .from("brand_accounts")
-    .select("*")
-    .eq("client_id", userId)
-    .order("created_at", { ascending: false });
+  const { email, profile } = await requireRole("client");
+  const displayEmail =
+    email && !email.endsWith("@clients.redditops.local") ? email : "—";
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Profile</h1>
-        <p className="text-sm text-muted">
-          Your account details and registered official Reddit brand accounts.
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#e9372f]">
+          Account Settings
+        </span>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#fafafa]">
+          Profile &amp; Security
+        </h1>
+        <p className="mt-1 text-sm text-[#a1a1aa]">
+          Manage your account details and reset your portal password.
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Account Details</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2 text-sm">
-          <div>
-            <p className="text-xs text-muted">Name</p>
-            <p className="font-medium">{profile.name}</p>
-          </div>
-          <div>
-            <p className="text-xs text-muted">Email</p>
-            <p className="font-medium">{email}</p>
-          </div>
-          <div>
-            <p className="text-xs text-muted">Company</p>
-            <p className="font-medium">{profile.company || "—"}</p>
-          </div>
-          <div>
-            <p className="text-xs text-muted">Telegram</p>
-            <p className="font-medium">{profile.telegram_handle || "—"}</p>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Official Brand Accounts</CardTitle>
-          <CardDescription>
-            Reddit accounts owned by your brand that can be used for manual
-            publishing.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {!brandAccounts || brandAccounts.length === 0 ? (
-            <p className="text-sm text-muted">
-              No brand accounts registered yet. Contact your agency admin to add
-              one.
+      <div className="rounded-2xl border border-[#27272a] bg-[#141416] p-6 shadow-sm">
+        <h2 className="text-base font-bold text-[#fafafa]">Account Details</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 text-sm">
+          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3.5">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[#71717a]">
+              Username / Name
             </p>
-          ) : (
-            <ul className="divide-y divide-border text-sm">
-              {(brandAccounts as BrandAccountRow[]).map((ba) => (
-                <li
-                  key={ba.id}
-                  className="flex items-center justify-between py-2.5"
-                >
-                  <span className="font-mono text-xs">{ba.reddit_username}</span>
-                  <Badge variant={ba.status === "active" ? "success" : "warning"}>
-                    {ba.status}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+            <p className="mt-1 font-mono font-semibold text-[#fafafa]">
+              {profile.name}
+            </p>
+          </div>
+          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3.5">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[#71717a]">
+              Email
+            </p>
+            <p className="mt-1 font-medium text-[#fafafa]">{displayEmail}</p>
+          </div>
+          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3.5">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[#71717a]">
+              Company
+            </p>
+            <p className="mt-1 font-medium text-[#fafafa]">
+              {profile.company || "—"}
+            </p>
+          </div>
+          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3.5">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[#71717a]">
+              Telegram
+            </p>
+            <p className="mt-1 font-medium text-[#fafafa]">
+              {profile.telegram_handle || "—"}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <ResetPasswordCard />
     </div>
   );
 }

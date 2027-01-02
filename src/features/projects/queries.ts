@@ -154,3 +154,137 @@ export async function getAdminProjectDetail(
     internalNotes,
   };
 }
+
+export interface AdminOrderBoardItem {
+  projectId: string;
+  brandName: string;
+  projectStatus: string;
+  goals: string | null;
+  targetSubreddits: string[];
+  dosAndDonts: string | null;
+  createdAt: string;
+  client: {
+    id: string;
+    name: string;
+    username: string | null;
+    telegramHandle: string | null;
+  };
+  order: {
+    id: string;
+    packageName: string;
+    postQuota: number;
+    commentQuota: number;
+    source: string;
+    paymentStatus: string;
+  };
+  assignedContributors: {
+    id: string;
+    name: string;
+    reddit_username: string;
+    status: ContributorRow["status"];
+    karma: number | null;
+    account_age_years: number | null;
+  }[];
+}
+
+export async function listAdminOrdersWithAssignments(): Promise<{
+  orders: AdminOrderBoardItem[];
+  accounts: {
+    id: string;
+    name: string;
+    reddit_username: string;
+    status: ContributorRow["status"];
+    karma: number | null;
+    account_age_years: number | null;
+  }[];
+}> {
+  const admin = createSupabaseAdminClient();
+
+  const [projectsRes, accountsRes] = await Promise.all([
+    admin
+      .from("projects")
+      .select(
+        "id, brand_name, status, goals, target_subreddits, dos_and_donts, created_at, profiles!projects_client_id_fkey(id, name, username, telegram_handle), orders!projects_order_id_fkey(id, package_name, post_quota, comment_quota, source, payment_status), assignments(contributors(id, name, reddit_username, status, karma, account_age_years))"
+      )
+      .order("created_at", { ascending: false }),
+    admin
+      .from("contributors")
+      .select("id, name, reddit_username, status, karma, account_age_years")
+      .neq("status", "suspended")
+      .order("karma", { ascending: false, nullsFirst: false })
+      .order("account_age_years", { ascending: false, nullsFirst: false }),
+  ]);
+
+  const rows = (projectsRes.data ?? []) as unknown as Array<{
+    id: string;
+    brand_name: string;
+    status: string;
+    goals: string | null;
+    target_subreddits: string[] | null;
+    dos_and_donts: string | null;
+    created_at: string;
+    profiles: {
+      id: string;
+      name: string;
+      username?: string | null;
+      telegram_handle: string | null;
+    };
+    orders: {
+      id: string;
+      package_name: string;
+      post_quota: number;
+      comment_quota: number;
+      source: string;
+      payment_status: string;
+    };
+    assignments: Array<{
+      contributors: {
+        id: string;
+        name: string;
+        reddit_username: string;
+        status: ContributorRow["status"];
+        karma: number | null;
+        account_age_years: number | null;
+      } | null;
+    }>;
+  }>;
+
+  const orders: AdminOrderBoardItem[] = rows.map((p) => ({
+    projectId: p.id,
+    brandName: p.brand_name,
+    projectStatus: p.status,
+    goals: p.goals,
+    targetSubreddits: p.target_subreddits ?? [],
+    dosAndDonts: p.dos_and_donts,
+    createdAt: p.created_at,
+    client: {
+      id: p.profiles?.id ?? "",
+      name: p.profiles?.name ?? p.brand_name,
+      username: p.profiles?.username ?? null,
+      telegramHandle: p.profiles?.telegram_handle ?? null,
+    },
+    order: {
+      id: p.orders?.id ?? "",
+      packageName: p.orders?.package_name ?? "Custom Order",
+      postQuota: p.orders?.post_quota ?? 0,
+      commentQuota: p.orders?.comment_quota ?? 0,
+      source: p.orders?.source ?? "other",
+      paymentStatus: p.orders?.payment_status ?? "paid",
+    },
+    assignedContributors: (p.assignments ?? [])
+      .map((a) => a.contributors)
+      .filter((c): c is NonNullable<typeof c> => Boolean(c)),
+  }));
+
+  return {
+    orders,
+    accounts: (accountsRes.data ?? []) as Array<{
+      id: string;
+      name: string;
+      reddit_username: string;
+      status: ContributorRow["status"];
+      karma: number | null;
+      account_age_years: number | null;
+    }>,
+  };
+}

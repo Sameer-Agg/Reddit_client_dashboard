@@ -47,3 +47,20 @@ export async function markAllNotificationsReadAction(): Promise<
   revalidatePath("/portal/notifications");
   return ok({ updated: true });
 }
+
+export async function clearAllNotificationsAction(): Promise<
+  ActionResult<{ cleared: true }>
+> {
+  const { userId } = await requireAuth();
+  const admin = createSupabaseAdminClient();
+
+  const { error } = await admin
+    .from("notifications")
+    .delete()
+    .eq("user_id", userId);
+
+  if (error) return err("INTERNAL_ERROR", error.message);
+
+  revalidatePath("/portal/notifications");
+  return ok({ cleared: true });
+}

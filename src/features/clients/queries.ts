@@ -4,6 +4,7 @@ import type { ProfileRow } from "@/types/database";
 
 export interface ClientListItem extends ProfileRow {
   email: string;
+  current_password: string | null;
 }
 
 export interface PaginatedClients {
@@ -54,21 +55,26 @@ export async function listClients(params: {
     };
   }
 
-  // Merge auth emails for displayed profiles
+  // Merge auth emails and stored passwords for displayed profiles
   const emailMap = new Map<string, string>();
-  const { data: authList } = await admin.auth.admin.listUsers({
-    page: 1,
-    perPage: 1000,
-  });
+  const [{ data: authList }, { data: credsList }] = await Promise.all([
+    admin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
+    admin.from("client_credentials").select("client_id, password_plain"),
+  ]);
   for (const user of authList?.users ?? []) {
     if (user.email) {
       emailMap.set(user.id, user.email);
     }
   }
+  const passMap = new Map<string, string>();
+  for (const c of credsList ?? []) {
+    passMap.set(c.client_id as string, c.password_plain as string);
+  }
 
   const items: ClientListItem[] = (profiles ?? []).map((p) => ({
     ...(p as ProfileRow),
     email: emailMap.get(p.id) ?? "—",
+    current_password: passMap.get(p.id) ?? null,
   }));
 
   return {

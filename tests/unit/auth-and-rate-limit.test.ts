@@ -3,13 +3,17 @@ import { changePasswordSchema, loginSchema } from "@/features/auth/schemas";
 import { checkRateLimit, resetInMemoryRateLimits } from "@/lib/rate-limit";
 
 describe("auth schemas", () => {
-  it("validates login credentials", () => {
+  it("validates login credentials (username or email)", () => {
     expect(
       loginSchema.safeParse({ email: "client@example.com", password: "secret" })
         .success
     ).toBe(true);
     expect(
-      loginSchema.safeParse({ email: "not-an-email", password: "secret" })
+      loginSchema.safeParse({ email: "acme_founder", password: "secret" })
+        .success
+    ).toBe(true);
+    expect(
+      loginSchema.safeParse({ email: "ab", password: "secret" })
         .success
     ).toBe(false);
     expect(
